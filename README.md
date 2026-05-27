@@ -1,69 +1,114 @@
-# Academic Policy Advisor Chatbot (RAG-Enabled)
+# RAG Document Chatbot
 
-This project builds a Retrieval-Augmented Generation (RAG) chatbot that answers questions **grounded in uploaded policy documents** (PDF/DOCX).
-It returns an answer + citations (doc + page + snippet).
+A Streamlit-based Retrieval-Augmented Generation chatbot that allows users to upload documents and ask questions based on their content.
+
+This project was built as a personal AI project to explore document ingestion, vectorization, semantic retrieval, LLM integration, context display, and local/API-based model usage.
 
 ## Features
-- Ingest PDF/DOCX into a local vector database (ChromaDB)
-- Semantic search (embeddings) + top-k retrieval
-- LLM answer generation **only from retrieved context**
-- Streamlit web UI for a clean live demo
-- Simple evaluation script for retrieval quality (Recall@k)
+
+- Upload and process PDF/DOCX documents
+- Ingest, chunk, and vectorize document content
+- Store embeddings in a local vector database using ChromaDB
+- Retrieve the most relevant document chunks using semantic search
+- Generate answers grounded only in retrieved context
+- Display retrieved context with source snippets
+- Evaluate retrieval quality using a simple Recall@k script
+- Streamlit interface for interactive usage
+- Optional external LLM API integration
+- Local model fallback when no API key is provided
+
+## Technologies Used
+
+- Python
+- Streamlit
+- ChromaDB
+- Embeddings
+- Semantic Search
+- Retrieval-Augmented Generation
+- LLM Integration
+- Local pretrained models
+
+## How It Works
+
+1. The user adds documents to the project.
+2. The documents are parsed, chunked, and embedded.
+3. The embeddings are stored in a local ChromaDB vector database.
+4. When the user asks a question, the system retrieves the most relevant chunks.
+5. The chatbot generates an answer based only on the retrieved context.
+6. The retrieved context and source snippets are shown to improve transparency.
 
 ## Quickstart
 
-### 1) Create venv + install
+### 1. Create and activate a virtual environment
+
 ```bash
 python -m venv .venv
-# Windows: .venv\Scripts\activate
+
+On Windows:
+
+.venv\Scripts\activate
+
+On macOS/Linux:
+
 source .venv/bin/activate
-
+2. Install dependencies
 pip install -r requirements.txt
-```
+3. Add documents
 
-### 2) Add documents
-Put policy PDFs/DOCX in:
-```
+Create a folder:
+
 data/docs/
-```
 
-### 3) Ingest
-```bash
+Then place your PDF or DOCX files inside it.
+
+4. Ingest documents
 python ingest.py --docs_dir data/docs --db_dir data/chroma
-```
-
-### 4) Run the chatbot (Streamlit)
-```bash
+5. Run the app
 streamlit run app.py -- --db_dir data/chroma
-```
+API Keys
 
-## Optional: Use OpenAI (recommended for best answers)
-By default, the project uses a local small model for generation (works offline but weaker).
-If you want higher-quality answers, set:
-```bash
-export OPENAI_API_KEY="YOUR_KEY"
-```
-The app will automatically use OpenAI if the key exists.
+The project can use external LLM providers when an API key is available.
 
-## Evaluation (retrieval)
-Create `data/eval/questions.json` with items like:
-```json
+API keys should never be committed to the repository. They should be provided locally through environment variables or through the app interface, depending on the setup.
+
+When no external API key is provided, the project can run using a local pretrained model fallback.
+
+Evaluation
+
+The project includes a simple retrieval evaluation script using Recall@k.
+
+Create:
+
+data/eval/questions.json
+
+Example format:
+
 [
-  {"question": "How many absences are allowed?", "must_contain": ["absence", "allowed"]},
-  {"question": "What is the withdrawal deadline?", "must_contain": ["withdrawal", "deadline"]}
+  {
+    "question": "How many absences are allowed?",
+    "must_contain": ["absence", "allowed"]
+  }
 ]
-```
 
 Run:
-```bash
+
 python evaluate.py --db_dir data/chroma --eval_file data/eval/questions.json --k 5
-```
+Project Structure
+app.py                 Streamlit user interface
+config.py              Configuration settings
+ingest.py              Document parsing, chunking, embedding, and storage
+rag.py                 Retrieval, prompt building, and LLM calls
+evaluate.py            Simple retrieval evaluation script
+requirements.txt       Python dependencies
+SOUTENANCE_SCRIPT.md   Presentation and Q&A preparation notes
+Note on Local Data
 
-## Project structure
-- `ingest.py` : parse + chunk + embed + store
-- `rag.py` : retrieval + prompt building + LLM calls
-- `app.py` : Streamlit UI
-- `evaluate.py` : Recall@k evaluation
+The data/ folder is not included in this repository because it may contain uploaded documents, generated embeddings, vector stores, or local testing files.
 
-## Viva / soutenance tips
-See `SOUTENANCE_SCRIPT.md` (5-minute script + Q&A prep).
+Users can add their own documents locally and generate their own vector database.
+
+Status
+
+Personal learning project built to explore RAG workflows, LLM integration, embeddings, semantic retrieval, and local/API-based AI usage.
+
+
